@@ -18,4 +18,6 @@ class Query(graphene.ObjectType):
         return Ingredient.objects.order_by("name")
     
     def resolve_dishes(self, info: ResolveInfo) -> QuerySet[Dish]:
-        return Dish.objects.order_by("name")
+        return Dish.objects.prefetch_related(
+            "dish_ingredients__ingredient",
+        ).order_by("name")

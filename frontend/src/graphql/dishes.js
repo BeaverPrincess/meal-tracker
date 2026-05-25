@@ -3,11 +3,22 @@ import { gql } from "@apollo/client";
 export const DISHES_QUERY = gql`
     query Dishes {
         dishes {
-        id
-        name
-        notice
-        totalProtein
-        totalCalories
+            id
+            name
+            notice
+            totalProtein
+            totalCalories
+            dishIngredients {
+                id
+                amount
+                unit
+                protein
+                calories
+                ingredient {
+                    id
+                    name
+                }
+            }
         }
     }
 `;
@@ -31,6 +42,17 @@ export const CREATE_DISH_MUTATION = gql`
             notice
             totalProtein
             totalCalories
+            dishIngredients {
+                id
+                amount
+                unit
+                protein
+                calories
+                ingredient {
+                    id
+                    name
+                }
+            }
         }
         }
     }

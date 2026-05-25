@@ -1,6 +1,12 @@
 import React from "react";
 
-export function DishesTable({ dishes }) {
+function formatNumber(value) {
+    return Number(value || 0).toLocaleString(undefined, {
+        maximumFractionDigits: 2,
+    });
+}
+
+export function DishesTable({ dishes, selectedDishId, onSelectDish }) {
     if (dishes.length === 0) {
         return null;
     }
@@ -17,10 +23,22 @@ export function DishesTable({ dishes }) {
         </thead>
         <tbody>
             {dishes.map((dish) => (
-            <tr key={dish.id}>
+            <tr
+                className={dish.id === selectedDishId ? "selectable-row selected" : "selectable-row"}
+                key={dish.id}
+                onClick={() => onSelectDish(dish.id)}
+                onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        onSelectDish(dish.id);
+                    }
+                }}
+                role="button"
+                tabIndex="0"
+            >
                 <td>{dish.name}</td>
-                <td>{dish.totalProtein}</td>
-                <td>{dish.totalCalories}</td>
+                <td>{formatNumber(dish.totalProtein)}</td>
+                <td>{formatNumber(dish.totalCalories)}</td>
                 <td>{dish.notice || "-"}</td>
             </tr>
             ))}

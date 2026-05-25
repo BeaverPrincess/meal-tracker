@@ -7,12 +7,14 @@ import {
     DISHES_QUERY,
 } from "../../graphql/dishes";
 import { toOptionalNumber } from "../../utils/numbers";
+import { DishDetails } from "./DishDetails";
 import { DishForm, initialDishForm } from "./DishForm";
 import { DishesTable } from "./DishesTable";
 
 export function DishesView() {
     const [form, setForm] = useState(initialDishForm);
     const [formErrors, setFormErrors] = useState([]);
+    const [selectedDishId, setSelectedDishId] = useState(null);
 
     const {
         data: ingredientsData,
@@ -101,11 +103,13 @@ export function DishesView() {
             variables: {
             name: form.name,
             notice: form.notice,
-            ingredients: form.ingredients.map((row) => ({
+            ingredients: form.ingredients
+              .filter((row) => row.ingredientId || row.amount || row.unit)
+              .map((row) => ({
                 ingredientId: row.ingredientId,
                 amount: toOptionalNumber(row.amount),
                 unit: row.unit,
-            })),
+              })),
             },
         });
 
@@ -117,6 +121,7 @@ export function DishesView() {
         }
 
         setForm(initialDishForm);
+        setSelectedDishId(payload.dish.id);
         } catch (mutationError) {
         setFormErrors([mutationError.message]);
         }
@@ -126,6 +131,7 @@ export function DishesView() {
     const dishes = dishesData?.dishes || [];
     const loading = ingredientsLoading || dishesLoading;
     const error = ingredientsError || dishesError;
+    const selectedDish = dishes.find((dish) => dish.id === selectedDishId);
 
     return (
         <section className="workspace">
@@ -154,7 +160,15 @@ export function DishesView() {
             <p className="muted">No dishes yet.</p>
             ) : null}
 
-            <DishesTable dishes={dishes} />
+            <DishesTable
+            dishes={dishes}
+            selectedDishId={selectedDishId}
+            onSelectDish={setSelectedDishId}
+            />
+
+            {!loading && !error && dishes.length > 0 ? (
+            <DishDetails dish={selectedDish} />
+            ) : null}
         </section>
         </section>
     );

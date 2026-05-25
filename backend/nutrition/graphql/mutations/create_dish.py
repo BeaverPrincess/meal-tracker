@@ -1,17 +1,24 @@
-from typing import Any, Optional
+from typing import Any, Optional, TypedDict
 
 import graphene
+from django.db import transaction
 from graphene import ResolveInfo
 
 from nutrition.enums import Unit
-from nutrition.graphql.types import DishType, IngredientType
-from nutrition.models import Ingredient, DishIngredient, Dish
-from django.db import transaction
+from nutrition.graphql.types import DishType
+from nutrition.models import Dish, DishIngredient, Ingredient
+
+
+class CleanedDishIngredientRow(TypedDict):
+    ingredient: Ingredient
+    amount: float
+    unit: str
+
 
 class DishIngredientInput(graphene.InputObjectType):
-    ingredient_id = graphene.ID(required=True)
+    ingredient_id = graphene.ID()
     amount = graphene.Float()
-    unit = graphene.String(required=True)
+    unit = graphene.String()
 
 
 class CreateDish(graphene.Mutation):
@@ -43,8 +50,8 @@ class CreateDish(graphene.Mutation):
         name: str | None = None,
         notice: str | None = None,
         ingredients: list[DishIngredientInput] | None = None,
-    ):
-        errors = []
+    ) -> "CreateDish":
+        errors: list[str] = []
         cleaned_name = name.strip() if name else ""
         cleaned_notice = notice.strip() if notice else ""
 
@@ -57,13 +64,33 @@ class CreateDish(graphene.Mutation):
         if not ingredients:
             errors.append("Dish must contain at least one ingredient.")
 
-        valid_units = [unit_choice.value for unit_choice in Unit]
-        cleaned_rows = []
-        seen_ingredient_ids = set()
+        valid_units: list[str] = [unit_choice.value for unit_choice in Unit]
+        cleaned_rows: list[CleanedDishIngredientRow] = []
+        seen_ingredient_ids: set[str] = set()
+
         for index, row in enumerate(ingredients or [], start=1):
-            ingredient_id = getattr(row, "ingredient_id", None)
-            amount = getattr(row, "amount", None)
-            unit = getattr(row, "unit", None)
+            ingredient_id_value: object = getattr(row, "ingredient_id", None)
+            amount_value: object = getattr(row, "amount", None)
+            unit_value: object = getattr(row, "unit", None)
+
+            ingredient_id = (
+                str(ingredient_id_value)
+                if ingredient_id_value not in (None, "")
+                else ""
+            )
+            amount = (
+                float(amount_value)
+                if isinstance(amount_value, (float, int))
+                else None
+            )
+            unit = unit_value if isinstance(unit_value, str) else ""
+
+            if not ingredient_id and amount is None and not unit:
+                continue
+
+            if not ingredient_id:
+                errors.append(f"Ingredient is required for row {index}.")
+                continue
 
             if ingredient_id in seen_ingredient_ids:
                 errors.append(f"Ingredient row {index} is duplicated.")
@@ -73,7 +100,7 @@ class CreateDish(graphene.Mutation):
 
             try:
                 ingredient = Ingredient.objects.get(pk=ingredient_id)
-            except Ingredient.DoesNotExist:
+            except (Ingredient.DoesNotExist, TypeError, ValueError):
                 errors.append(f"Ingredient row {index} does not exist.")
                 continue
 
@@ -92,16 +119,22 @@ class CreateDish(graphene.Mutation):
                 )
 
             if amount is not None and amount > 0 and unit == ingredient.unit:
-                cleaned_rows.append(
-                    {
-                        "ingredient": ingredient,
-                        "amount": amount,
-                        "unit": unit,
-                    }
-                )
+                cleaned_row: CleanedDishIngredientRow = {
+                    "ingredient": ingredient,
+                    "amount": amount,
+                    "unit": unit,
+                }
+                cleaned_rows.append(cleaned_row)
 
         if errors:
             return cls(ok=False, errors=errors, dish=None)
+
+        if not cleaned_rows:
+            return cls(
+                ok=False,
+                errors=["Dish must contain at least one complete ingredient row."],
+                dish=None,
+            )
 
         with transaction.atomic():
             dish = Dish.objects.create(
