@@ -22,6 +22,9 @@ class IngredientType(DjangoObjectType):
         )
         
 class CreateIngredient(graphene.Mutation):
+    ok = graphene.Boolean()
+    errors = graphene.List(graphene.String)
+    ingredient = graphene.Field(IngredientType)
 
     class Arguments:
         name = graphene.String()
