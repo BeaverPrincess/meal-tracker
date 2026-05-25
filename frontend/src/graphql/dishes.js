@@ -57,3 +57,13 @@ export const CREATE_DISH_MUTATION = gql`
         }
     }
 `;
+
+export const DELETE_DISH_MUTATION = gql`
+    mutation DeleteDish($id: ID!) {
+        deleteDish(id: $id) {
+            ok
+            errors
+            deletedId
+        }
+    }
+`;

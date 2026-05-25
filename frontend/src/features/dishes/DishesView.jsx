@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@apollo/client";
 import { INGREDIENTS_QUERY } from "../../graphql/ingredients";
 import {
     CREATE_DISH_MUTATION,
+    DELETE_DISH_MUTATION,
     DISHES_QUERY,
 } from "../../graphql/dishes";
 import { toOptionalNumber } from "../../utils/numbers";
@@ -30,6 +31,13 @@ export function DishesView() {
 
     const [createDish, { loading: isCreating }] = useMutation(
         CREATE_DISH_MUTATION,
+        {
+        refetchQueries: [{ query: DISHES_QUERY }],
+        },
+    );
+
+    const [deleteDish, { loading: isDeleting }] = useMutation(
+        DELETE_DISH_MUTATION,
         {
         refetchQueries: [{ query: DISHES_QUERY }],
         },
@@ -120,12 +128,12 @@ export function DishesView() {
             name: form.name,
             notice: form.notice,
             ingredients: form.ingredients
-              .filter((row) => row.ingredientId || row.amount || row.unit)
-              .map((row) => ({
-                ingredientId: row.ingredientId,
-                amount: toOptionalNumber(row.amount),
-                unit: row.unit,
-              })),
+                .filter((row) => row.ingredientId || row.amount || row.unit)
+                .map((row) => ({
+                    ingredientId: row.ingredientId,
+                    amount: toOptionalNumber(row.amount),
+                    unit: row.unit,
+                })),
             },
         });
 
@@ -140,6 +148,39 @@ export function DishesView() {
         setSelectedDishId(payload.dish.id);
         } catch (mutationError) {
         setFormErrors([mutationError.message]);
+        }
+    }
+
+    async function handleDeleteDish(dish) {
+        const confirmed = window.confirm(
+        `Delete "${dish.name}"? This cannot be undone.`,
+        );
+
+        if (!confirmed) {
+        return;
+        }
+
+        setFormErrors([]);
+
+        try {
+        const result = await deleteDish({
+            variables: {
+            id: dish.id,
+            },
+        });
+
+        const payload = result.data?.deleteDish;
+
+        if (!payload?.ok) {
+            setFormErrors(payload?.errors || ["Could not delete dish."]);
+            return;
+        }
+
+        if (selectedDishId === dish.id) {
+            setSelectedDishId(null);
+        }
+        } catch (deleteError) {
+        setFormErrors([deleteError.message]);
         }
     }
 
@@ -179,7 +220,9 @@ export function DishesView() {
 
             <DishesTable
             dishes={dishes}
+            isDeleting={isDeleting}
             selectedDishId={selectedDishId}
+            onDeleteDish={handleDeleteDish}
             onSelectDish={setSelectedDishId}
             />
 

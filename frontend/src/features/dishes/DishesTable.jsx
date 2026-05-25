@@ -6,7 +6,13 @@ function formatNumber(value) {
     });
 }
 
-export function DishesTable({ dishes, selectedDishId, onSelectDish }) {
+export function DishesTable({
+    dishes,
+    isDeleting,
+    selectedDishId,
+    onDeleteDish,
+    onSelectDish,
+}) {
     if (dishes.length === 0) {
         return null;
     }
@@ -19,6 +25,7 @@ export function DishesTable({ dishes, selectedDishId, onSelectDish }) {
             <th>Total protein</th>
             <th>Total calories</th>
             <th>Notice</th>
+            <th aria-label="Actions"></th>
             </tr>
         </thead>
         <tbody>
@@ -40,6 +47,22 @@ export function DishesTable({ dishes, selectedDishId, onSelectDish }) {
                 <td>{formatNumber(dish.totalProtein)}</td>
                 <td>{formatNumber(dish.totalCalories)}</td>
                 <td>{dish.notice || "-"}</td>
+                <td className="row-actions">
+                <button
+                    className="danger-action"
+                    type="button"
+                    disabled={isDeleting}
+                    onClick={(event) => {
+                    event.stopPropagation();
+                    onDeleteDish(dish);
+                    }}
+                    onKeyDown={(event) => {
+                    event.stopPropagation();
+                    }}
+                >
+                    Delete
+                </button>
+                </td>
             </tr>
             ))}
         </tbody>
