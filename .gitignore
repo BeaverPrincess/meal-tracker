@@ -38,6 +38,7 @@ pnpm-debug.log*
 .env.*
 !.env.example
 !.env.*.example
+.vscode
 
 # Local databases and app runtime files
 *.sqlite
