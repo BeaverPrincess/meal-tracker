@@ -285,6 +285,56 @@ td {
   padding: 12px;
 }
 
+.dish-ingredient-row.collapsed {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+.collapsed-ingredient {
+  min-width: 0;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 10px;
+  text-align: left;
+  color: #17201a;
+  background: transparent;
+  font-weight: 700;
+}
+
+.collapsed-ingredient:hover {
+  background: #f1f6f2;
+}
+
+.collapsed-ingredient span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collapse-action {
+  justify-self: end;
+  border: 1px solid #cbd2c8;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #526153;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.collapse-action:hover {
+  color: #17201a;
+  background: #f1f6f2;
+}
+
+.danger-action.compact {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
 .selectable-row {
   cursor: pointer;
 }

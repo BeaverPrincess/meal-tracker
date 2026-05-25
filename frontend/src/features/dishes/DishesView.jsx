@@ -60,6 +60,7 @@ export function DishesView() {
                 ingredientId: value,
                 amount: selectedIngredient?.dosage?.toString() || "",
                 unit: selectedIngredient?.unit || "",
+                isCollapsed: false,
             };
             }
 
@@ -80,9 +81,23 @@ export function DishesView() {
         setForm((currentForm) => ({
         ...currentForm,
         ingredients: [
-            ...currentForm.ingredients,
-            { ingredientId: "", amount: "", unit: "" },
+            ...currentForm.ingredients.map((row) => ({
+            ...row,
+            isCollapsed: Boolean(row.ingredientId),
+            })),
+            { ingredientId: "", amount: "", unit: "", isCollapsed: false },
         ],
+        }));
+    }
+
+    function toggleIngredientRow(index) {
+        setForm((currentForm) => ({
+        ...currentForm,
+        ingredients: currentForm.ingredients.map((row, rowIndex) =>
+            rowIndex === index
+            ? { ...row, isCollapsed: !row.isCollapsed }
+            : row,
+        ),
         }));
     }
 
@@ -143,6 +158,7 @@ export function DishesView() {
             isSubmitting={isCreating}
             onFieldChange={updateField}
             onIngredientRowChange={updateIngredientRow}
+            onToggleIngredientRow={toggleIngredientRow}
             onAddIngredientRow={addIngredientRow}
             onRemoveIngredientRow={removeIngredientRow}
             onSubmit={handleSubmit}

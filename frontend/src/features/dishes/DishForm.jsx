@@ -4,7 +4,7 @@ import { UNIT_OPTIONS } from "../../constants/units";
 export const initialDishForm = {
 name: "",
 notice: "",
-ingredients: [{ ingredientId: "", amount: "", unit: "" }],
+ingredients: [{ ingredientId: "", amount: "", unit: "", isCollapsed: false }],
 };
 
 export function DishForm({
@@ -14,6 +14,7 @@ export function DishForm({
     isSubmitting,
     onFieldChange,
     onIngredientRowChange,
+    onToggleIngredientRow,
     onAddIngredientRow,
     onRemoveIngredientRow,
     onSubmit,
@@ -47,9 +48,42 @@ export function DishForm({
             const selectedIngredient = ingredients.find(
                 (ingredient) => ingredient.id === row.ingredientId,
             );
+            const ingredientName = selectedIngredient?.name || "Choose ingredient";
+
+            if (row.isCollapsed) {
+                return (
+                <div className="dish-ingredient-row collapsed" key={index}>
+                    <button
+                    className="collapsed-ingredient"
+                    type="button"
+                    onClick={() => onToggleIngredientRow(index)}
+                    >
+                    <span>{ingredientName}</span>
+                    </button>
+
+                    <button
+                    className="danger-action compact"
+                    type="button"
+                    onClick={() => onRemoveIngredientRow(index)}
+                    >
+                    Remove
+                    </button>
+                </div>
+                );
+            }
 
             return (
                 <div className="dish-ingredient-row" key={index}>
+                {selectedIngredient ? (
+                    <button
+                    className="collapse-action"
+                    type="button"
+                    onClick={() => onToggleIngredientRow(index)}
+                    >
+                    Collapse
+                    </button>
+                ) : null}
+
                 <label>
                     Ingredient
                     <select
