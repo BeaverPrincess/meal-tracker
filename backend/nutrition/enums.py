@@ -5,3 +5,8 @@ class Unit(str, Enum):
     KILOGRAM = "kg"
     MILLILITER = "ml"
     LITER = "l"
+    
+class CaloriePerSubstance(int, Enum):
+    PROTEIN = 4
+    CARBS = 4
+    FATS = 9

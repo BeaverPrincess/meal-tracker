@@ -21,11 +21,14 @@ class Dish(models.Model):
         total_protein = 0
         total_calories = 0
         
-        for dish_ingredient in self.dish_ingredients.select_related("ingredient"):
+        for dish_ingredient in self.dish_ingredients.select_related("ingredient").all():
             ingredient_amount = dish_ingredient.amount
-            total_protein += ingredient_amount * dish_ingredient.ingredient.protein_per_unit
-            total_calories += ingredient_amount * dish_ingredient.ingredient.calories_per_unit
+            total_protein += ingredient_amount * dish_ingredient.ingredient.protein_per_dosage
+            total_calories += ingredient_amount * dish_ingredient.ingredient.calories_per_dosage
 
         self.total_protein = total_protein
         self.total_calories = total_calories
         self.save(update_fields=["total_protein", "total_calories"])
+    
+    def __str__(self) -> str:
+        return self.name
