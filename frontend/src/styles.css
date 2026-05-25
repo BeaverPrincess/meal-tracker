@@ -232,3 +232,27 @@ td {
     flex: 1;
   }
 }
+
+.row-actions {
+  text-align: right;
+}
+
+.danger-action {
+  border: 1px solid #b34234;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #ff8b7f;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.danger-action:hover {
+  color: #ffffff;
+  background: #9d3328;
+}
+
+.danger-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}

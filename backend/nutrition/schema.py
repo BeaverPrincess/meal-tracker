@@ -6,7 +6,7 @@ from nutrition.enums import Unit
 from nutrition.models import Ingredient
 from typing import Any
 from graphene import ResolveInfo
-
+from django.db.models import QuerySet
 class IngredientType(DjangoObjectType):
     class Meta:
         model = Ingredient
@@ -95,6 +95,45 @@ class CreateIngredient(graphene.Mutation):
 
         return cls(ok=True, errors=[], ingredient=ingredient)
     
+class DeleteIngredient(graphene.Mutation):
+    ok = graphene.Boolean()
+    errors = graphene.List(graphene.String)
+    deleted_id = graphene.ID()
+
+    class Arguments:
+        id = graphene.ID(required=True)
+    
+    def __init__(
+        self,
+        ok: bool,
+        errors: list[str],
+        deleted_id: Optional[str] = None,
+    ) -> None:
+        super().__init__()
+        self.ok = ok
+        self.errors = errors
+        self.deleted_id = deleted_id
+
+    @classmethod
+    def mutate(cls, root: Any, info: ResolveInfo, id: str):
+        try:
+            ingredient = Ingredient.objects.get(pk=id)
+        except Ingredient.DoesNotExist:
+            return cls(
+                ok=False,
+                errors=["Ingredient does not exist."],
+                deleted_id=None,
+            )
+
+        deleted_id = ingredient.pk
+        ingredient.delete()
+
+        return cls(
+            ok=True,
+            errors=[],
+            deleted_id=deleted_id,
+        )
+    
     
 class Query(graphene.ObjectType):
     ping = graphene.String()
@@ -103,12 +142,12 @@ class Query(graphene.ObjectType):
     def resolve_ping(self, info : ResolveInfo) -> str:
         return "pong"
 
-    def resolve_ingredients(self, info : ResolveInfo):
+    def resolve_ingredients(self, info : ResolveInfo) -> QuerySet[Ingredient]:
         return Ingredient.objects.order_by("name")
 
 
 class Mutation(graphene.ObjectType):
     create_ingredient = CreateIngredient.Field()
-
+    delete_ingredient = DeleteIngredient.Field()
 
 schema = graphene.Schema(query=Query, mutation=Mutation)

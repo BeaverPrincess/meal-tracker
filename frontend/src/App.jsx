@@ -46,6 +46,16 @@ const CREATE_INGREDIENT_MUTATION = gql`
   }
 `;
 
+const DELETE_INGREDIENT_MUTATION = gql`
+  mutation DeleteIngredient($id: ID!) {
+    deleteIngredient(id: $id) {
+      ok
+      errors
+      deletedId
+    }
+  }
+`;
+
 const UNIT_OPTIONS = [
   { value: "g", label: "g" },
   { value: "kg", label: "kg" },
@@ -79,6 +89,12 @@ export default function App() {
 
   const [createIngredient, { loading: isCreating }] = useMutation(
     CREATE_INGREDIENT_MUTATION,
+    {
+      refetchQueries: [{ query: INGREDIENTS_QUERY }],
+    },
+  );
+  const [deleteIngredient, { loading: isDeleting }] = useMutation(
+    DELETE_INGREDIENT_MUTATION,
     {
       refetchQueries: [{ query: INGREDIENTS_QUERY }],
     },
@@ -117,6 +133,34 @@ export default function App() {
       setForm(initialForm);
     } catch (mutationError) {
       setFormErrors([mutationError.message]);
+    }
+  }
+
+  async function handleDeleteIngredient(ingredient) {
+    const confirmed = window.confirm(
+      `Delete "${ingredient.name}"? This cannot be undone.`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setFormErrors([]);
+
+    try {
+      const result = await deleteIngredient({
+        variables: {
+          id: ingredient.id,
+        },
+      });
+
+      const payload = result.data?.deleteIngredient;
+
+      if (!payload?.ok) {
+        setFormErrors(payload?.errors || ["Could not delete ingredient."]);
+      }
+    } catch (deleteError) {
+      setFormErrors([deleteError.message]);
     }
   }
 
@@ -187,7 +231,7 @@ export default function App() {
             </label>
 
             <label>
-              Protein
+              Protein (g)
               <input
                 name="proteinPerDosage"
                 type="number"
@@ -244,6 +288,7 @@ export default function App() {
                     <th>Dosage</th>
                     <th>Protein</th>
                     <th>Calories</th>
+                    <th aria-label="Actions"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -255,6 +300,16 @@ export default function App() {
                       </td>
                       <td>{ingredient.proteinPerDosage}</td>
                       <td>{ingredient.caloriesPerDosage}</td>
+                      <td>
+                        <button
+                          className="secondary-action"
+                          type="button"
+                          disabled={isDeleting}
+                          onClick={() => handleDeleteIngredient(ingredient)}
+                        >
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
