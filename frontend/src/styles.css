@@ -256,3 +256,31 @@ td {
   cursor: wait;
   opacity: 0.6;
 }
+
+.ingredient-form textarea {
+  width: 100%;
+  border: 1px solid #cbd2c8;
+  border-radius: 6px;
+  padding: 10px 11px;
+  color: #17201a;
+  background: #ffffff;
+  resize: vertical;
+}
+
+.ingredient-form textarea:focus {
+  outline: 2px solid #9cc4a8;
+  outline-offset: 1px;
+}
+
+.dish-ingredients {
+  display: grid;
+  gap: 12px;
+}
+
+.dish-ingredient-row {
+  display: grid;
+  gap: 10px;
+  border: 1px solid #edf0eb;
+  border-radius: 6px;
+  padding: 12px;
+}

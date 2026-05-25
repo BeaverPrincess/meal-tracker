@@ -2,7 +2,7 @@ import React from "react";
 import { useState } from "react";
 
 import { Tabs } from "./components/Tabs";
-import { DishesPlaceholder } from "./features/dishes/DishesPlaceholder";
+import { DishesView } from "./features/dishes/DishesView";
 import { IngredientsView } from "./features/ingredients/IngredientsView";
 import "./styles.css";
 
@@ -14,7 +14,6 @@ export default function App() {
       <header className="app-header">
         <div>
           <h1>Meal Tracker</h1>
-          <p>Track ingredients now, compose dishes later.</p>
         </div>
       </header>
 
@@ -23,7 +22,7 @@ export default function App() {
       {activeTab === "ingredients" ? (
         <IngredientsView />
       ) : (
-        <DishesPlaceholder />
+        <DishesView  />
       )}
     </main>
   );
