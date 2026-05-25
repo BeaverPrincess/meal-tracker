@@ -1,5 +1,5 @@
 from django.db import models
-from backend.nutrition.models.ingredient import Ingredient
+from nutrition.models.ingredient import Ingredient
 
 class Dish(models.Model):
     name = models.CharField(max_length=100)
