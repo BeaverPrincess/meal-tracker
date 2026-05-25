@@ -1,7 +1,7 @@
 from django.db import models
-from ingredient import Ingredient
-from dish import Dish
-from enums import Unit
+from backend.nutrition.models.ingredient import Ingredient
+from backend.nutrition.models.dish import Dish
+from backend.nutrition.enums import Unit
 
 class DishIngredient(models.Model):
     dish = models.ForeignKey(Dish, on_delete=models.CASCADE)

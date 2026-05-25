@@ -1,5 +1,5 @@
 from django.db import models
-from enums import Unit
+from backend.nutrition.enums import Unit
 
 class Ingredient(models.Model):
     name = models.CharField(max_length=100)
