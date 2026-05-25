@@ -4,7 +4,7 @@ import { UNIT_OPTIONS } from "../../constants/units";
 
 export const initialIngredientForm = {
   name: "",
-  dosage: "",
+  dosage: "100",
   unit: "g",
   proteinPerDosage: "",
   caloriesPerDosage: "",

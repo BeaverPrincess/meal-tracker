@@ -58,6 +58,7 @@ export function DishesView() {
             return {
                 ...row,
                 ingredientId: value,
+                amount: selectedIngredient?.dosage?.toString() || "",
                 unit: selectedIngredient?.unit || "",
             };
             }
