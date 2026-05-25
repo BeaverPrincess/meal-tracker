@@ -1,0 +1,12 @@
+from django.db import models
+from enums import Unit
+
+class Ingredient(models.Model):
+    name = models.CharField(max_length=100)
+    unit = models.CharField(max_length=10, choices=[(unit.value, unit.name) for unit in Unit])
+    protein_per_unit = models.FloatField()
+    carbs_per_unit = models.FloatField()
+    fats_per_unit = models.FloatField()
+    calories_per_unit = models.FloatField()
+    
+    
